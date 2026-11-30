@@ -118,6 +118,40 @@ if (!function_exists('customer_footer_render')) {
                             <?php endforeach; ?>
                         </div>
                 </div>
+                <div class="site-prefooter-reviews-cta">
+                    <a
+                        class="site-prefooter-review-btn"
+                        href="https://share.google/uJsJYxIG148RTwtz3"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Give us a feedback on Google"
+                    >
+                        <img
+                            src="<?= htmlspecialchars($baseUrl . 'assets/google-give-feedback-btn.webp?v=' . (@filemtime(ROOT_PATH . 'assets/google-give-feedback-btn.webp') ?: time())) ?>"
+                            alt="Give us a feedback on Google"
+                            width="618"
+                            height="175"
+                            loading="lazy"
+                            decoding="async"
+                        >
+                    </a>
+                    <a
+                        class="site-prefooter-review-btn"
+                        href="https://share.google/uJsJYxIG148RTwtz3"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Read our most recent reviews on Google"
+                    >
+                        <img
+                            src="<?= htmlspecialchars($baseUrl . 'assets/google-read-reviews-btn.webp?v=' . (@filemtime(ROOT_PATH . 'assets/google-read-reviews-btn.webp') ?: time())) ?>"
+                            alt="Read our most recent reviews on Google"
+                            width="618"
+                            height="175"
+                            loading="lazy"
+                            decoding="async"
+                        >
+                    </a>
+                </div>
             </div>
         </section>
         <?php endif; ?>
@@ -597,6 +631,37 @@ if (!function_exists('customer_footer_render')) {
                 justify-content:center;
             }
             .site-prefooter-reviews-nav i{ font-size:14px; }
+            .site-prefooter-reviews-cta{
+                margin-top:28px;
+                display:flex;
+                flex-wrap:wrap;
+                align-items:center;
+                justify-content:center;
+                gap:16px;
+            }
+            .site-prefooter-review-btn{
+                display:inline-flex;
+                align-items:center;
+                justify-content:center;
+                text-decoration:none;
+                border-radius:999px;
+                transition:transform .18s ease, filter .18s ease;
+            }
+            .site-prefooter-review-btn:hover{
+                transform:translateY(-2px);
+                filter:brightness(1.04);
+            }
+            .site-prefooter-review-btn:focus-visible{
+                outline:2px solid #2b6ef2;
+                outline-offset:3px;
+            }
+            .site-prefooter-review-btn img{
+                display:block;
+                height:62px;
+                width:auto;
+                max-width:100%;
+                object-fit:contain;
+            }
             .site-review-lightbox{
                 position:fixed;
                 inset:0;
@@ -646,6 +711,15 @@ if (!function_exists('customer_footer_render')) {
             }
             .site-review-lightbox-nav.prev{ margin-right:16px; }
             .site-review-lightbox-nav.next{ margin-left:16px; }
+            @media (max-width: 1024px){
+                .site-prefooter-reviews-cta{
+                    margin-top:24px;
+                    gap:14px;
+                }
+                .site-prefooter-review-btn img{
+                    height:56px;
+                }
+            }
             @media (max-width: 760px){
                 .site-content{
                     padding-bottom:84px;
@@ -677,6 +751,19 @@ if (!function_exists('customer_footer_render')) {
                 }
                 .site-prefooter-reviews-nav{
                     display:none;
+                }
+                .site-prefooter-reviews-cta{
+                    margin-top:22px;
+                    flex-direction:column;
+                    align-items:center;
+                    gap:10px;
+                }
+                .site-prefooter-review-btn{
+                    max-width:100%;
+                }
+                .site-prefooter-review-btn img{
+                    height:54px;
+                    width:auto;
                 }
                 .site-review-lightbox{
                     padding:8px;
