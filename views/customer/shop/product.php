@@ -760,10 +760,6 @@ customer_layout_start([
             <div>
                 <div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#a0a0a0;margin-bottom:6px;">Choose Payment Method</div>
                 <h3 style="margin:0;font-size:22px;font-family:sans-serif;">Select how you want to order</h3>
-                <div class="payment-method-toggle">
-                    <button type="button" id="payNowToggleBtn" class="payment-method-toggle-btn pay-now" onclick="setPaymentMethodCategory('payNow')">Pay Now</button>
-                    <button type="button" id="payLaterToggleBtn" class="payment-method-toggle-btn pay-later" onclick="setPaymentMethodCategory('payLater')">Pay Later</button>
-                </div>
             </div>
             <button type="button" onclick="closePaymentMethodSheet()" style="border:0;background:transparent;font-size:20px;cursor:pointer;"><i class="fas fa-times"></i></button>
         </div>
@@ -1473,6 +1469,16 @@ customer_layout_start([
         orderModal.classList.add('is-inline-ready');
         return true;
     }
+    function scrollInlineSectionToTop(el) {
+        if (!el) return;
+        requestAnimationFrame(function () {
+            const header = document.querySelector('.site-header, header');
+            const headerHeight = header ? header.getBoundingClientRect().height : 0;
+            const offset = Math.max(16, Math.round(headerHeight + 16));
+            const top = el.getBoundingClientRect().top + window.scrollY - offset;
+            window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        });
+    }
     function openPaymentMethodSheet() {
         if (isPurchaseBlocked()) { showProductToast('This item is not available right now.', 'error'); return; }
         if (!prepareInlineCheckout()) return;
@@ -1480,9 +1486,9 @@ customer_layout_start([
         const orderModal = document.getElementById('orderModal');
         if (!sheet) return;
         if (orderModal) orderModal.classList.remove('is-inline-open');
+        showAllPaymentMethods();
         sheet.classList.add('is-inline-open');
-        setPaymentMethodCategory('');
-        sheet.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        scrollInlineSectionToTop(sheet);
     }
     function closePaymentMethodSheet() {
         const sheet = document.getElementById('paymentMethodSheet');
@@ -1495,7 +1501,7 @@ customer_layout_start([
         if (!orderModal) return;
         orderModal.classList.add('is-inline-open');
         updateOrderTotals();
-        orderModal.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        scrollInlineSectionToTop(orderModal);
     }
     function closeOrderModal() {
         const orderModal = document.getElementById('orderModal');
@@ -1504,7 +1510,6 @@ customer_layout_start([
     function changePaymentMethod() {
         closeOrderModal();
         openPaymentMethodSheet();
-        setPaymentMethodCategory(['payhere', 'bank_transfer'].indexOf(orderMode) !== -1 ? 'payNow' : 'payLater');
     }
     function syncOrderSubmitWhatsAppStyle() {
         const submitButton = document.getElementById('orderSubmitButton');
@@ -1548,21 +1553,13 @@ customer_layout_start([
             }, 'InitiateCheckout', buildMetaContentPayload(qty));
         }
     }
-    function setPaymentMethodCategory(category) {
+    function showAllPaymentMethods() {
         const sheet = document.getElementById('paymentMethodSheet');
         if (!sheet) return;
-        const payNowBtn = document.getElementById('payNowToggleBtn');
-        const payLaterBtn = document.getElementById('payLaterToggleBtn');
-        const cards = sheet.querySelectorAll('.payment-method-card[data-pay-group]');
+        const cards = sheet.querySelectorAll('.payment-method-card');
         cards.forEach(function (card) {
-            const group = card.getAttribute('data-pay-group');
-            // Override legacy/cached stylesheet rules that may hide only
-            // gateway-specific cards (PayHere/KOKO).
-            const groups = String(group || '').split(/\s+/);
-            card.style.setProperty('display', category && groups.indexOf(category) !== -1 ? 'flex' : 'none', 'important');
+            card.style.setProperty('display', 'flex', 'important');
         });
-        if (payNowBtn) payNowBtn.classList.toggle('is-active', category === 'payNow');
-        if (payLaterBtn) payLaterBtn.classList.toggle('is-active', category === 'payLater');
     }
     function buildOrderPayload() { return { _csrf: (typeof csrfToken !== 'undefined' ? csrfToken : ''), product_id: productId, quantity: parseInt(document.getElementById('qtyInput').value, 10) || 1, variants: getVariantText(), variant_key: getSelectedVariantKey(), customer_name: document.getElementById('ordName').value.trim(), email: document.getElementById('ordEmail').value.trim(), phone: document.getElementById('ordPhone1').value.trim(), phone_alt: document.getElementById('ordPhone2').value.trim(), address: document.getElementById('ordAddress').value.trim(), city: document.getElementById('ordCity').value.trim(), district: document.getElementById('ordDistrict').value.trim(), note: document.getElementById('ordNote').value.trim() }; }
     function validateOrderPayload(payload) { if (!payload.customer_name || !payload.email || !payload.phone || !payload.address || !payload.city || !payload.district) { alert('Please fill in all required fields.'); return false; } if (!hasCompletedVariationSelection() && getRequiredVariationCount() > 0) { alert('Please choose all product options before checkout.'); return false; } return true; }
