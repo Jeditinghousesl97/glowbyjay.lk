@@ -117,11 +117,14 @@ function renderHomeKokoTeaser(array $product, array $settings, string $context =
 
     $teaser = KokoPricingHelper::getInstallmentData($basePrice, $settings);
     $currency = htmlspecialchars($settings['currency_symbol'] ?? 'LKR');
+    $productId = (int) ($product['id'] ?? 0);
+    $baseUrl = defined('BASE_URL') ? BASE_URL : '/';
+    $href = $baseUrl . 'shop/product/' . $productId . '?checkout=koko';
 
-    return '<div class="koko-installment-teaser" aria-label="KOKO installment plan">'
+    return '<a href="' . htmlspecialchars($href) . '" class="koko-installment-teaser" aria-label="Buy with KOKO installment plan">'
         . '<span class="koko-installment-text">3 x ' . $currency . ' ' . number_format((float) $teaser['installment_amount'], 0) . '</span>'
         . '<img src="' . htmlspecialchars($kokoLogoUrl) . '" alt="KOKO" class="koko-installment-logo" style="height:16px;width:auto;flex-shrink:0;display:block;">'
-        . '</div>';
+        . '</a>';
 }
 
 function renderHomeMintpayTeaser(array $product, array $settings, string $context = 'default'): string
@@ -135,10 +138,13 @@ function renderHomeMintpayTeaser(array $product, array $settings, string $contex
     if ($basePrice <= 0) return '';
     $teaser = MintpayPricingHelper::getInstallmentData($basePrice, $settings);
     $currency = htmlspecialchars($settings['currency_symbol'] ?? 'LKR');
-    return '<div class="mintpay-installment-teaser" aria-label="Mintpay installment plan">'
+    $productId = (int) ($product['id'] ?? 0);
+    $baseUrl = defined('BASE_URL') ? BASE_URL : '/';
+    $href = $baseUrl . 'shop/product/' . $productId . '?checkout=mintpay';
+    return '<a href="' . htmlspecialchars($href) . '" class="mintpay-installment-teaser" aria-label="Buy with Mintpay installment plan">'
         . '<span class="mintpay-installment-text">3 x ' . $currency . ' ' . number_format((float) $teaser['installment_amount'], 0) . ' or 6% Cashback with</span>'
         . '<img src="' . htmlspecialchars($mintpayLogoUrl) . '" alt="Mintpay" class="mintpay-installment-logo" style="height:16px;width:auto;flex-shrink:0;display:block;">'
-        . '</div>';
+        . '</a>';
 }
 
 ?>

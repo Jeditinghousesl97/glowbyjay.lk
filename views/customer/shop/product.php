@@ -82,22 +82,22 @@ $hasVariations = !empty($variations) && is_array($variations);
 $initialPurchaseDisabled = $hasVariations || $stockStatus === 'out_of_stock' || ($stockStatus === 'track_stock' && (int) ($stockStatusQty ?? 0) <= 0);
 $paymentModeLogos = [];
 if ($whatsappEnabled) {
-    $paymentModeLogos[] = ['label' => 'WhatsApp', 'src' => $baseUrl . 'assets/icons/payment-gateways/whatsapp-order.png', 'alt' => 'WhatsApp order'];
+    $paymentModeLogos[] = ['mode' => 'whatsapp', 'label' => 'WhatsApp', 'src' => $baseUrl . 'assets/icons/payment-gateways/whatsapp-order.png', 'alt' => 'WhatsApp order'];
 }
 if ($codEnabled) {
-    $paymentModeLogos[] = ['label' => 'COD', 'src' => $baseUrl . 'assets/icons/payment-gateways/cod.png', 'alt' => 'Cash on delivery'];
+    $paymentModeLogos[] = ['mode' => 'cod', 'label' => 'COD', 'src' => $baseUrl . 'assets/icons/payment-gateways/cod.png', 'alt' => 'Cash on delivery'];
 }
 if ($payhereReady) {
-    $paymentModeLogos[] = ['label' => 'Card Payments', 'src' => $baseUrl . 'assets/icons/payment-gateways/payhere2.png', 'alt' => 'Card Payments'];
+    $paymentModeLogos[] = ['mode' => 'payhere', 'label' => 'Card Payments', 'src' => $baseUrl . 'assets/icons/payment-gateways/payhere2.png', 'alt' => 'Card Payments'];
 }
 if ($kokoEnabled) {
-    $paymentModeLogos[] = ['label' => 'KOKO Payments', 'src' => $baseUrl . 'assets/icons/payment-gateways/koko.png', 'alt' => 'KOKO Payments'];
+    $paymentModeLogos[] = ['mode' => 'koko', 'label' => 'KOKO Payments', 'src' => $baseUrl . 'assets/icons/payment-gateways/koko.png', 'alt' => 'KOKO Payments'];
 }
 if ($mintpayEnabled) {
-    $paymentModeLogos[] = ['label' => 'Mintpay', 'src' => $baseUrl . 'assets/icons/payment-gateways/mintpay.png', 'alt' => 'Mintpay'];
+    $paymentModeLogos[] = ['mode' => 'mintpay', 'label' => 'Mintpay', 'src' => $baseUrl . 'assets/icons/payment-gateways/mintpay.png', 'alt' => 'Mintpay'];
 }
 if ($bankTransferEnabled) {
-    $paymentModeLogos[] = ['label' => 'Bank Transfer', 'src' => $baseUrl . 'assets/icons/payment-gateways/bank.png', 'alt' => 'Bank transfer'];
+    $paymentModeLogos[] = ['mode' => 'bank_transfer', 'label' => 'Bank Transfer', 'src' => $baseUrl . 'assets/icons/payment-gateways/bank.png', 'alt' => 'Bank transfer'];
 }
 $gallerySlides = [
     [
@@ -353,6 +353,12 @@ customer_layout_start([
         .summary-stock-out_of_stock{color:#a43838;border-color:rgba(164,56,56,.16);background:color-mix(in srgb, #a43838 10%, var(--surface))}
         .summary-payment-logos{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
         .summary-payment-logo{display:inline-flex;align-items:center;justify-content:center;width:82px;height:50px;padding:8px 10px;border:1px solid rgba(28,27,27,.12);background:var(--surface);box-shadow:0 6px 16px rgba(28,27,27,.05)}
+        .summary-payment-logo-btn{cursor:pointer;font:inherit;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+        .summary-payment-logo-btn:hover{transform:translateY(-2px);border-color:rgba(28,27,27,.35);box-shadow:0 10px 20px rgba(28,27,27,.1)}
+        .summary-installment-clickable{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+        .summary-installment-clickable:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(28,27,27,.08)}
+        .related-card .koko-installment-teaser,.related-card .mintpay-installment-teaser{margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:5px 8px;border:1px solid rgba(28,27,27,.1);background:var(--surface);color:var(--ink)}
+        .related-card .koko-installment-logo,.related-card .mintpay-installment-logo{height:14px;width:auto;display:block;flex-shrink:0}
         .summary-payment-logo img{max-width:100%;max-height:100%;object-fit:contain}
         .summary-operational-icons-desktop{display:inline-flex;align-items:center;gap:4px;margin-top:12px}
         .summary-operational-icons-desktop .summary-operational-icon img{width:24px;height:24px}
@@ -569,14 +575,14 @@ customer_layout_start([
                             </div>
 
                             <?php if (!empty($kokoTeaserData)): ?>
-                                <div class="summary-installment koko-installment-teaser koko-installment-teaser-single" id="productKokoPlan" aria-label="KOKO installment plan">
+                                <div class="summary-installment koko-installment-teaser koko-installment-teaser-single summary-installment-clickable" id="productKokoPlan" role="button" tabindex="0" onclick="quickCheckoutWithMode('koko')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();quickCheckoutWithMode('koko');}" aria-label="Checkout with KOKO installment plan">
                                     <span class="koko-installment-text" id="productKokoPlanText">3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $kokoTeaserData['installment_amount'], 2) ?></span>
                                     <img src="<?= htmlspecialchars($kokoLogoUrl) ?>" alt="KOKO" class="koko-installment-logo">
                                 </div>
                             <?php endif; ?>
 
                             <?php if (!empty($mintpayTeaserData)): ?>
-                                <div class="summary-installment mintpay-installment-teaser mintpay-installment-teaser-single" id="productMintpayPlan" aria-label="Mintpay installment plan">
+                                <div class="summary-installment mintpay-installment-teaser mintpay-installment-teaser-single summary-installment-clickable" id="productMintpayPlan" role="button" tabindex="0" onclick="quickCheckoutWithMode('mintpay')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();quickCheckoutWithMode('mintpay');}" aria-label="Checkout with Mintpay installment plan">
                                     <span class="mintpay-installment-text" id="productMintpayPlanText">3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $mintpayTeaserData['installment_amount'], 0) ?> or 6% Cashback with</span>
                                     <img src="<?= htmlspecialchars($mintpayLogoUrl) ?>" alt="Mintpay" class="mintpay-installment-logo">
                                 </div>
@@ -643,9 +649,9 @@ customer_layout_start([
                                     <div class="summary-label">Allowed Payment Modes</div>
                                     <div class="summary-payment-logos">
                                         <?php foreach ($paymentModeLogos as $modeLogo): ?>
-                                            <span class="summary-payment-logo" title="<?= htmlspecialchars($modeLogo['label']) ?>">
+                                            <button type="button" class="summary-payment-logo summary-payment-logo-btn" title="<?= htmlspecialchars($modeLogo['label']) ?>" onclick="quickCheckoutWithMode('<?= htmlspecialchars($modeLogo['mode'], ENT_QUOTES) ?>')" aria-label="Checkout with <?= htmlspecialchars($modeLogo['label']) ?>">
                                                 <img src="<?= htmlspecialchars($modeLogo['src']) ?>" alt="<?= htmlspecialchars($modeLogo['alt']) ?>">
-                                            </span>
+                                            </button>
                                         <?php endforeach; ?>
                                     </div>
                                     <div class="summary-operational-icons-desktop">
@@ -725,6 +731,30 @@ customer_layout_start([
                                         <?= htmlspecialchars($currency) ?> <?= number_format($relatedRegular, 0) ?>
                                     <?php endif; ?>
                                 </div>
+                                <?php if ($kokoEnabled): ?>
+                                    <?php
+                                    $relatedKokoBase = KokoPricingHelper::getEffectiveProductPrice($prod);
+                                    $relatedKokoTeaser = $relatedKokoBase > 0 ? KokoPricingHelper::getInstallmentData($relatedKokoBase, $settings ?? []) : null;
+                                    ?>
+                                    <?php if (!empty($relatedKokoTeaser)): ?>
+                                        <a class="koko-installment-teaser" href="<?= htmlspecialchars($baseUrl . 'shop/product/' . $prod['id'] . '?checkout=koko') ?>" aria-label="Buy with KOKO installment plan">
+                                            <span class="koko-installment-text">3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $relatedKokoTeaser['installment_amount'], 0) ?></span>
+                                            <img src="<?= htmlspecialchars($baseUrl . 'assets/icons/payment-gateways/koko-home.png?v=' . (@filemtime(ROOT_PATH . 'assets/icons/payment-gateways/koko-home.png') ?: time())) ?>" alt="KOKO" class="koko-installment-logo">
+                                        </a>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                                <?php if ($mintpayEnabled): ?>
+                                    <?php
+                                    $relatedMintpayBase = MintpayPricingHelper::getEffectiveProductPrice($prod);
+                                    $relatedMintpayTeaser = $relatedMintpayBase > 0 ? MintpayPricingHelper::getInstallmentData($relatedMintpayBase, $settings ?? []) : null;
+                                    ?>
+                                    <?php if (!empty($relatedMintpayTeaser)): ?>
+                                        <a class="mintpay-installment-teaser" href="<?= htmlspecialchars($baseUrl . 'shop/product/' . $prod['id'] . '?checkout=mintpay') ?>" aria-label="Buy with Mintpay installment plan">
+                                            <span class="mintpay-installment-text">3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $relatedMintpayTeaser['installment_amount'], 0) ?> or 6% Cashback with</span>
+                                            <img src="<?= htmlspecialchars($mintpayLogoUrl) ?>" alt="Mintpay" class="mintpay-installment-logo">
+                                        </a>
+                                    <?php endif; ?>
+                                <?php endif; ?>
                             </article>
                         <?php endforeach; ?>
                     </div>
@@ -1418,6 +1448,11 @@ customer_layout_start([
         const variationName = el.dataset.variationName;
         selectedVariations[variationName] = { variation_id: Number(el.dataset.variationId || 0), variation_name: variationName, variation_value_id: Number(el.dataset.valueId || 0), variation_value: el.dataset.valueLabel || el.textContent.trim() };
         updateVariationAvailability();
+        if (pendingQuickCheckoutMode && hasCompletedVariationSelection() && !isPurchaseBlocked()) {
+            const modeToOpen = pendingQuickCheckoutMode;
+            pendingQuickCheckoutMode = '';
+            quickCheckoutWithMode(modeToOpen);
+        }
     }
 
     function clearVariationSelection() {
@@ -1525,6 +1560,26 @@ customer_layout_start([
         syncOrderSubmitWhatsAppStyle();
         if (bankDetailsImageWrap) bankDetailsImageWrap.style.display = orderMode === 'bank_transfer' ? 'block' : 'none';
         updateOrderTotals();
+    }
+    let pendingQuickCheckoutMode = '';
+    function quickCheckoutWithMode(mode) {
+        const validModes = ['payhere', 'whatsapp', 'cod', 'koko', 'mintpay', 'bank_transfer'];
+        if (validModes.indexOf(mode) === -1) return;
+        if (getRequiredVariationCount() > 0 && !hasCompletedVariationSelection()) {
+            pendingQuickCheckoutMode = mode;
+            showProductToast('Please select product options first.', 'error');
+            const summaryPanel = document.querySelector('.product-summary .summary-panel');
+            if (summaryPanel) scrollInlineSectionToTop(summaryPanel);
+            return;
+        }
+        if (isPurchaseBlocked()) {
+            pendingQuickCheckoutMode = '';
+            showProductToast('This item is not available right now.', 'error');
+            return;
+        }
+        pendingQuickCheckoutMode = '';
+        if (!prepareInlineCheckout()) return;
+        choosePaymentMethod(mode);
     }
     function choosePaymentMethod(mode) {
         if (mode === 'payhere' && !payhereReady) {
@@ -1763,6 +1818,10 @@ customer_layout_start([
         updateDisplayedPrice(); updateOrderTotals(); updateDisplayedVariantImage();
         updatePurchaseButtonsState();
         syncOrderSubmitWhatsAppStyle();
+        const urlCheckoutMode = new URLSearchParams(window.location.search).get('checkout');
+        if (urlCheckoutMode) {
+            quickCheckoutWithMode(String(urlCheckoutMode).trim().toLowerCase());
+        }
     });
     document.addEventListener('keydown', handleImageModalKeydown);
     document.addEventListener('keydown', handleShareModalKeydown);

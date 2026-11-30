@@ -178,19 +178,19 @@ class ShopController extends BaseController
                         $kokoTeaser = $kokoBasePrice > 0 ? KokoPricingHelper::getInstallmentData($kokoBasePrice, $settings) : null;
                         ?>
                         <?php if (!empty($kokoTeaser)): ?>
-                            <div class="shop-koko-teaser" aria-label="KOKO installment plan">
+                            <a href="<?= htmlspecialchars($productUrl . '?checkout=koko') ?>" class="shop-koko-teaser" aria-label="Buy with KOKO installment plan" style="text-decoration:none;color:inherit;">
                                 <span class="shop-koko-text">or 3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $kokoTeaser['installment_amount'], 0) ?></span>
                                 <img src="<?= htmlspecialchars($kokoLogoUrl) ?>" alt="KOKO" class="shop-koko-logo">
-                            </div>
+                            </a>
                         <?php endif; ?>
                     <?php endif; ?>
                     <?php if ($isMintpayEnabled): ?>
                         <?php $mintpayBasePrice = MintpayPricingHelper::getEffectiveProductPrice($product); $mintpayTeaser = $mintpayBasePrice > 0 ? MintpayPricingHelper::getInstallmentData($mintpayBasePrice, $settings) : null; ?>
                         <?php if (!empty($mintpayTeaser)): ?>
-                            <div class="shop-mintpay-teaser" aria-label="Mintpay installment plan">
+                            <a href="<?= htmlspecialchars($productUrl . '?checkout=mintpay') ?>" class="shop-mintpay-teaser" aria-label="Buy with Mintpay installment plan" style="text-decoration:none;color:inherit;">
                                 <span class="shop-mintpay-text">3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $mintpayTeaser['installment_amount'], 0) ?> or 6% Cashback with</span>
                                 <img src="<?= htmlspecialchars($mintpayLogoUrl) ?>" alt="Mintpay" class="shop-mintpay-logo">
-                            </div>
+                            </a>
                         <?php endif; ?>
                     <?php endif; ?>
                     <?php if ($description !== ''): ?>
@@ -793,19 +793,19 @@ class ShopController extends BaseController
                         $kokoTeaser = $kokoBasePrice > 0 ? KokoPricingHelper::getInstallmentData($kokoBasePrice, $settings ?? []) : null;
                         ?>
                         <?php if (!empty($kokoTeaser)): ?>
-                            <div class="category-koko-teaser" aria-label="KOKO installment plan">
+                            <a href="<?= htmlspecialchars($productUrl . '?checkout=koko') ?>" class="category-koko-teaser" aria-label="Buy with KOKO installment plan" style="text-decoration:none;color:inherit;">
                                 <span class="category-koko-text">or 3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $kokoTeaser['installment_amount'], 0) ?></span>
                                 <img src="<?= htmlspecialchars($kokoLogoUrl) ?>" alt="KOKO" class="category-koko-logo">
-                            </div>
+                            </a>
                         <?php endif; ?>
                     <?php endif; ?>
                     <?php if ($mintpayEnabled): ?>
                         <?php $mintpayBasePrice = MintpayPricingHelper::getEffectiveProductPrice($product); $mintpayTeaser = $mintpayBasePrice > 0 ? MintpayPricingHelper::getInstallmentData($mintpayBasePrice, $settings ?? []) : null; ?>
                         <?php if (!empty($mintpayTeaser)): ?>
-                            <div class="category-mintpay-teaser" aria-label="Mintpay installment plan">
+                            <a href="<?= htmlspecialchars($productUrl . '?checkout=mintpay') ?>" class="category-mintpay-teaser" aria-label="Buy with Mintpay installment plan" style="text-decoration:none;color:inherit;">
                                 <span class="category-mintpay-text">3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $mintpayTeaser['installment_amount'], 0) ?> or 6% Cashback with</span>
                                 <img src="<?= htmlspecialchars($mintpayLogoUrl) ?>" alt="Mintpay" class="category-mintpay-logo">
-                            </div>
+                            </a>
                         <?php endif; ?>
                     <?php endif; ?>
                     <?php if ($description !== ''): ?>
