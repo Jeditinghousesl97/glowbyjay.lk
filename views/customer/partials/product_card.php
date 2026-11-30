@@ -84,21 +84,21 @@ if (MintpayPricingHelper::isEnabled($settings ?? [])) {
             <?php endif; ?>
         </div>
         <?php if (!empty($kokoTeaser)): ?>
-            <div class="koko-installment-teaser" aria-label="KOKO installment plan">
+            <a href="<?= htmlspecialchars((defined('BASE_URL') ? BASE_URL : '/') . 'shop/product/' . (int) $prod['id'] . '?checkout=koko') ?>" class="koko-installment-teaser" aria-label="Buy with KOKO installment plan" style="text-decoration:none;color:inherit;">
                 <span class="koko-installment-text">
                     or 3 x <?= $currency ?> <?= number_format((float) $kokoTeaser['installment_amount'], 0) ?>
                 </span>
                 <img src="<?= htmlspecialchars($kokoLogoUrl) ?>" alt="KOKO" class="koko-installment-logo" style="height:16px;width:auto;flex-shrink:0;display:block;">
-            </div>
+            </a>
         <?php endif; ?>
 
         <?php if (!empty($mintpayTeaser)): ?>
-            <div class="mintpay-installment-teaser" aria-label="Mintpay installment plan">
+            <a href="<?= htmlspecialchars((defined('BASE_URL') ? BASE_URL : '/') . 'shop/product/' . (int) $prod['id'] . '?checkout=mintpay') ?>" class="mintpay-installment-teaser" aria-label="Buy with Mintpay installment plan" style="text-decoration:none;color:inherit;">
                 <span class="mintpay-installment-text">
                     3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $mintpayTeaser['installment_amount'], 0) ?> or 6% Cashback with
                 </span>
                 <img src="<?= htmlspecialchars($mintpayLogoUrl) ?>" alt="Mintpay" class="mintpay-installment-logo" style="height:16px;width:auto;flex-shrink:0;display:block;">
-            </div>
+            </a>
         <?php endif; ?>
 
         <!-- Category Info (Parent | Child) -->

@@ -416,19 +416,19 @@ class ShopController extends BaseController
                     $kokoTeaser = $kokoBasePrice > 0 ? KokoPricingHelper::getInstallmentData($kokoBasePrice, $settings ?? []) : null;
                     ?>
                     <?php if (!empty($kokoTeaser)): ?>
-                        <div class="koko-installment-teaser" aria-label="KOKO installment plan">
+                        <a href="<?= htmlspecialchars($baseUrl . 'shop/product/' . $prod['id'] . '?checkout=koko') ?>" class="koko-installment-teaser" aria-label="Buy with KOKO installment plan" style="text-decoration:none;color:inherit;">
                             <span class="koko-installment-text">or 3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $kokoTeaser['installment_amount'], 0) ?></span>
                             <img src="<?= htmlspecialchars($kokoLogoUrl) ?>" alt="KOKO" class="koko-installment-logo" style="height:16px;width:auto;flex-shrink:0;display:block;">
-                        </div>
+                        </a>
                     <?php endif; ?>
                 <?php endif; ?>
                 <?php if ($mintpayEnabled): ?>
                     <?php $mintpayBasePrice = MintpayPricingHelper::getEffectiveProductPrice($prod); $mintpayTeaser = $mintpayBasePrice > 0 ? MintpayPricingHelper::getInstallmentData($mintpayBasePrice, $settings ?? []) : null; ?>
                     <?php if (!empty($mintpayTeaser)): ?>
-                        <div class="mintpay-installment-teaser" aria-label="Mintpay installment plan">
+                        <a href="<?= htmlspecialchars($baseUrl . 'shop/product/' . $prod['id'] . '?checkout=mintpay') ?>" class="mintpay-installment-teaser" aria-label="Buy with Mintpay installment plan" style="text-decoration:none;color:inherit;">
                             <span class="mintpay-installment-text">3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $mintpayTeaser['installment_amount'], 0) ?> or 6% Cashback with</span>
                             <img src="<?= htmlspecialchars($mintpayLogoUrl) ?>" alt="Mintpay" class="mintpay-installment-logo" style="height:16px;width:auto;flex-shrink:0;display:block;">
-                        </div>
+                        </a>
                     <?php endif; ?>
                 <?php endif; ?>
                 <p class="product-desc"><?= htmlspecialchars((string) $description) ?></p>

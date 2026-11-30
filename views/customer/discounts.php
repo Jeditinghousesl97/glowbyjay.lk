@@ -441,10 +441,10 @@ customer_layout_start([
                                 }
                                 ?>
                                 <?php if (!empty($kokoTeaser)): ?>
-                                    <div class="discount-koko-teaser" aria-label="KOKO installment plan">
+                                    <a href="<?= htmlspecialchars($baseUrl . 'shop/product/' . $product['id'] . '?checkout=koko') ?>" class="discount-koko-teaser" aria-label="Buy with KOKO installment plan" style="text-decoration:none;color:inherit;">
                                         <span class="discount-koko-text">or 3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $kokoTeaser['installment_amount'], 0) ?></span>
                                         <img src="<?= htmlspecialchars($kokoLogoUrl) ?>" alt="KOKO" class="discount-koko-logo">
-                                    </div>
+                                    </a>
                                 <?php endif; ?>
                             <?php endif; ?>
 
@@ -454,10 +454,10 @@ customer_layout_start([
                                 $mintpayTeaser = $mintpayBasePrice > 0 ? MintpayPricingHelper::getInstallmentData($mintpayBasePrice, $settings ?? []) : null;
                                 ?>
                                 <?php if (!empty($mintpayTeaser)): ?>
-                                    <div class="discount-mintpay-teaser" aria-label="Mintpay installment plan">
+                                    <a href="<?= htmlspecialchars($baseUrl . 'shop/product/' . $product['id'] . '?checkout=mintpay') ?>" class="discount-mintpay-teaser" aria-label="Buy with Mintpay installment plan" style="text-decoration:none;color:inherit;">
                                         <span class="discount-mintpay-text">3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $mintpayTeaser['installment_amount'], 0) ?> or 6% Cashback with</span>
                                         <img src="<?= htmlspecialchars($mintpayLogoUrl) ?>" alt="Mintpay" class="discount-mintpay-logo">
-                                    </div>
+                                    </a>
                                 <?php endif; ?>
                             <?php endif; ?>
 

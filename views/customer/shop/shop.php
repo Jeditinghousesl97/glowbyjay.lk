@@ -489,7 +489,7 @@ customer_layout_start([
                                 }
                                 ?>
                                 <?php if (!empty($kokoTeaser)): ?>
-                                    <a href="<?= htmlspecialchars($productUrl . '?checkout=koko') ?>" class="shop-koko-teaser" aria-label="Buy with KOKO installment plan" style="text-decoration:none;color:inherit;">
+                                    <a href="<?= htmlspecialchars($baseUrl . 'shop/product/' . $product['id'] . '?checkout=koko') ?>" class="shop-koko-teaser" aria-label="Buy with KOKO installment plan" style="text-decoration:none;color:inherit;">
                                         <span class="shop-koko-text">3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $kokoTeaser['installment_amount'], 0) ?></span>
                                         <img src="<?= htmlspecialchars($kokoLogoUrl) ?>" alt="KOKO" class="shop-koko-logo">
                                     </a>
@@ -502,7 +502,7 @@ customer_layout_start([
                                 $mintpayTeaser = $mintpayBasePrice > 0 ? MintpayPricingHelper::getInstallmentData($mintpayBasePrice, $settings ?? []) : null;
                                 ?>
                                 <?php if (!empty($mintpayTeaser)): ?>
-                                    <a href="<?= htmlspecialchars($productUrl . '?checkout=mintpay') ?>" class="shop-mintpay-teaser" aria-label="Buy with Mintpay installment plan" style="text-decoration:none;color:inherit;">
+                                    <a href="<?= htmlspecialchars($baseUrl . 'shop/product/' . $product['id'] . '?checkout=mintpay') ?>" class="shop-mintpay-teaser" aria-label="Buy with Mintpay installment plan" style="text-decoration:none;color:inherit;">
                                         <span class="shop-mintpay-text">3 x <?= htmlspecialchars($currency) ?> <?= number_format((float) $mintpayTeaser['installment_amount'], 0) ?> or 6% Cashback with</span>
                                         <img src="<?= htmlspecialchars($mintpayLogoUrl) ?>" alt="Mintpay" class="shop-mintpay-logo">
                                     </a>

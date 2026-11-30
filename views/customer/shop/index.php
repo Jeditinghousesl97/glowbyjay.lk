@@ -79,11 +79,12 @@ function shopKokoTeaser(array $prod, array $settings, string $currency): string
     }
 
     $teaser = KokoPricingHelper::getInstallmentData($basePrice, $settings);
+    $kokoHref = (defined('BASE_URL') ? BASE_URL : '/') . 'shop/product/' . (int) ($prod['id'] ?? 0) . '?checkout=koko';
 
-    return '<div class="koko-installment-teaser" aria-label="KOKO installment plan">'
+    return '<a href="' . htmlspecialchars($kokoHref) . '" class="koko-installment-teaser" aria-label="Buy with KOKO installment plan" style="text-decoration:none;color:inherit;">'
         . '<span class="koko-installment-text">3 x ' . htmlspecialchars($currency) . ' ' . number_format((float) $teaser['installment_amount'], 0) . '</span>'
         . '<img src="' . htmlspecialchars($kokoLogoUrl) . '" alt="KOKO" class="koko-installment-logo" style="height:16px;width:auto;flex-shrink:0;display:block;">'
-        . '</div>';
+        . '</a>';
 }
 
 function shopMintpayTeaser(array $prod, array $settings, string $currency): string
@@ -97,11 +98,12 @@ function shopMintpayTeaser(array $prod, array $settings, string $currency): stri
     $basePrice = MintpayPricingHelper::getEffectiveProductPrice($prod);
     if ($basePrice <= 0) return '';
     $teaser = MintpayPricingHelper::getInstallmentData($basePrice, $settings);
+    $mintpayHref = (defined('BASE_URL') ? BASE_URL : '/') . 'shop/product/' . (int) ($prod['id'] ?? 0) . '?checkout=mintpay';
 
-    return '<div class="mintpay-installment-teaser" aria-label="Mintpay installment plan">'
+    return '<a href="' . htmlspecialchars($mintpayHref) . '" class="mintpay-installment-teaser" aria-label="Buy with Mintpay installment plan" style="text-decoration:none;color:inherit;">'
         . '<span class="mintpay-installment-text">3 x ' . htmlspecialchars($currency) . ' ' . number_format((float) $teaser['installment_amount'], 0) . ' or 6% Cashback with</span>'
         . '<img src="' . htmlspecialchars($mintpayLogoUrl) . '" alt="Mintpay" class="mintpay-installment-logo" style="height:16px;width:auto;flex-shrink:0;display:block;">'
-        . '</div>';
+        . '</a>';
 }
 
 function shopExcerpt(string $text, int $length = 120): string
