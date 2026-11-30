@@ -632,7 +632,7 @@ class ShopController extends BaseController
             $categoryIds[] = (int) ($subCategory['id'] ?? 0);
         }
 
-        $allProducts = $this->productModel->getFiltered(null, null, null, $categoryIds);
+        $allProducts = $this->productModel->getFiltered(null, null, null, $categoryIds, 'category', (int) $id);
         $categoryCount = count($allProducts);
         $limit = 20;
         $products = array_slice($allProducts, 0, $limit);
@@ -714,7 +714,7 @@ class ShopController extends BaseController
         }
 
         $settings = $this->settingModel->getAllPairs();
-        $allProducts = $this->productModel->getFiltered(null, null, null, $categoryIds);
+        $allProducts = $this->productModel->getFiltered(null, null, null, $categoryIds, 'category', (int) $id);
         $total = count($allProducts);
         $products = array_slice($allProducts, $offset, $limit);
         $nextOffset = $offset + count($products);

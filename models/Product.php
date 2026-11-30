@@ -6,6 +6,8 @@ require_once 'models/BaseModel.php';
 
 class Product extends BaseModel
 {
+    private $hasDisplayOrdersTable = null;
+
     public function __construct()
     {
         parent::__construct();
@@ -650,6 +652,10 @@ class Product extends BaseModel
 
     public function delete($id)
     {
+        if ($this->hasDisplayOrdersTable()) {
+            $cleanup = $this->conn->prepare("DELETE FROM product_display_orders WHERE product_id = :id");
+            $cleanup->execute([':id' => (int) $id]);
+        }
         $sql = "DELETE FROM products WHERE id = :id";
         $stmt = $this->conn->prepare($sql);
         $stmt->bindParam(':id', $id);
@@ -658,6 +664,9 @@ class Product extends BaseModel
 
     public function deleteAll()
     {
+        if ($this->hasDisplayOrdersTable()) {
+            $this->conn->exec("DELETE FROM product_display_orders");
+        }
         $sql = "DELETE FROM products";
         $stmt = $this->conn->prepare($sql);
         return $stmt->execute();
@@ -671,16 +680,64 @@ class Product extends BaseModel
     /**
      * Get Featured Products
      */
+    private function hasDisplayOrdersTable()
+    {
+        if ($this->hasDisplayOrdersTable !== null) {
+            return $this->hasDisplayOrdersTable;
+        }
+
+        if (!($this->conn instanceof PDO)) {
+            $this->hasDisplayOrdersTable = false;
+            return false;
+        }
+
+        try {
+            $stmt = $this->conn->prepare("SHOW TABLES LIKE 'product_display_orders'");
+            $stmt->execute();
+            $this->hasDisplayOrdersTable = (bool) $stmt->fetchColumn();
+        } catch (Throwable $e) {
+            $this->hasDisplayOrdersTable = false;
+        }
+
+        return $this->hasDisplayOrdersTable;
+    }
+
+    private function buildDisplayOrderClause($contextKey, $contextRefId = 0, array &$params = [])
+    {
+        if (!$this->hasDisplayOrdersTable() || $contextKey === null || $contextKey === '') {
+            return [
+                'join' => '',
+                'select' => '',
+                'order' => 'ORDER BY p.created_at DESC, p.id DESC'
+            ];
+        }
+
+        $params[':pdo_context_key'] = (string) $contextKey;
+        $params[':pdo_context_ref_id'] = max(0, (int) $contextRefId);
+
+        return [
+            'join' => 'LEFT JOIN product_display_orders pdo ON pdo.product_id = p.id AND pdo.context_key = :pdo_context_key AND pdo.context_ref_id = :pdo_context_ref_id',
+            'select' => ', pdo.sort_order AS custom_sort_order',
+            'order' => 'ORDER BY CASE WHEN pdo.sort_order IS NULL THEN 1 ELSE 0 END ASC, pdo.sort_order ASC, p.created_at DESC, p.id DESC'
+        ];
+    }
+
     public function getFeatured($limit = 6)
     {
-        $sql = "SELECT p.*, c.name as category_name, pc.name as parent_category_name
+        $params = [];
+        $orderClause = $this->buildDisplayOrderClause('home_trending', 0, $params);
+        $sql = "SELECT p.*, c.name as category_name, pc.name as parent_category_name{$orderClause['select']}
                 FROM products p 
                 LEFT JOIN categories c ON p.category_id = c.id 
                 LEFT JOIN categories pc ON c.parent_id = pc.id
+                {$orderClause['join']}
                 WHERE p.is_featured = 1 AND p.is_active = 1
-                ORDER BY p.created_at DESC LIMIT :limit";
+                {$orderClause['order']} LIMIT :limit";
         $stmt = $this->conn->prepare($sql);
-        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        foreach ($params as $key => $val) {
+            $stmt->bindValue($key, $val, is_int($val) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', (int) $limit, PDO::PARAM_INT);
         $stmt->execute();
         return $this->applyVariantDiscountPricing($stmt->fetchAll(PDO::FETCH_ASSOC));
     }
@@ -707,14 +764,20 @@ class Product extends BaseModel
         $limit = max(1, min(100, (int) $limit));
         $offset = max(0, (int) $offset);
 
-        $sql = "SELECT p.*, c.name as category_name, pc.name as parent_category_name
+        $params = [];
+        $orderClause = $this->buildDisplayOrderClause('shop', 0, $params);
+        $sql = "SELECT p.*, c.name as category_name, pc.name as parent_category_name{$orderClause['select']}
                 FROM products p 
                 LEFT JOIN categories c ON p.category_id = c.id 
                 LEFT JOIN categories pc ON c.parent_id = pc.id
+                {$orderClause['join']}
                 WHERE p.is_active = 1
-                ORDER BY p.created_at DESC, p.id DESC
+                {$orderClause['order']}
                 LIMIT :limit OFFSET :offset";
         $stmt = $this->conn->prepare($sql);
+        foreach ($params as $key => $val) {
+            $stmt->bindValue($key, $val, is_int($val) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
@@ -733,10 +796,13 @@ class Product extends BaseModel
      */
     public function getOnSale($limit = 6)
     {
-        $sql = "SELECT p.*, c.name as category_name, pc.name as parent_category_name
+        $params = [];
+        $orderClause = $this->buildDisplayOrderClause('home_special_offers', 0, $params);
+        $sql = "SELECT p.*, c.name as category_name, pc.name as parent_category_name{$orderClause['select']}
                 FROM products p 
                 LEFT JOIN categories c ON p.category_id = c.id 
                 LEFT JOIN categories pc ON c.parent_id = pc.id
+                {$orderClause['join']}
                 WHERE p.is_active = 1
                   AND (
                     (p.sale_price IS NOT NULL AND p.sale_price > 0 AND p.sale_price < p.price)
@@ -751,9 +817,12 @@ class Product extends BaseModel
                           AND pvs.variant_sale_price < pvs.variant_price
                     )
                   )
-                ORDER BY p.created_at DESC LIMIT :limit";
+                {$orderClause['order']} LIMIT :limit";
         $stmt = $this->conn->prepare($sql);
-        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        foreach ($params as $key => $val) {
+            $stmt->bindValue($key, $val, is_int($val) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', (int) $limit, PDO::PARAM_INT);
         $stmt->execute();
         return $this->applyVariantDiscountPricing($stmt->fetchAll(PDO::FETCH_ASSOC));
     }
@@ -763,10 +832,13 @@ class Product extends BaseModel
      */
     public function getAllOnSale()
     {
-        $sql = "SELECT p.*, c.name as category_name, pc.name as parent_category_name
+        $params = [];
+        $orderClause = $this->buildDisplayOrderClause('home_special_offers', 0, $params);
+        $sql = "SELECT p.*, c.name as category_name, pc.name as parent_category_name{$orderClause['select']}
                 FROM products p 
                 LEFT JOIN categories c ON p.category_id = c.id 
                 LEFT JOIN categories pc ON c.parent_id = pc.id
+                {$orderClause['join']}
                 WHERE p.is_active = 1
                   AND (
                     (p.sale_price IS NOT NULL AND p.sale_price > 0 AND p.sale_price < p.price)
@@ -781,8 +853,11 @@ class Product extends BaseModel
                           AND pvs.variant_sale_price < pvs.variant_price
                     )
                   )
-                ORDER BY p.created_at DESC";
+                {$orderClause['order']}";
         $stmt = $this->conn->prepare($sql);
+        foreach ($params as $key => $val) {
+            $stmt->bindValue($key, $val, is_int($val) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
         $stmt->execute();
         return $this->applyVariantDiscountPricing($stmt->fetchAll(PDO::FETCH_ASSOC));
     }
@@ -791,13 +866,19 @@ class Product extends BaseModel
      */
     public function getAllFeatured()
     {
-        $sql = "SELECT p.*, c.name as category_name, pc.name as parent_category_name
+        $params = [];
+        $orderClause = $this->buildDisplayOrderClause('home_trending', 0, $params);
+        $sql = "SELECT p.*, c.name as category_name, pc.name as parent_category_name{$orderClause['select']}
                 FROM products p 
                 LEFT JOIN categories c ON p.category_id = c.id 
                 LEFT JOIN categories pc ON c.parent_id = pc.id
+                {$orderClause['join']}
                 WHERE p.is_featured = 1 AND p.is_active = 1
-                ORDER BY p.created_at DESC";
+                {$orderClause['order']}";
         $stmt = $this->conn->prepare($sql);
+        foreach ($params as $key => $val) {
+            $stmt->bindValue($key, $val, is_int($val) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
         $stmt->execute();
         return $this->applyVariantDiscountPricing($stmt->fetchAll(PDO::FETCH_ASSOC));
     }
@@ -1739,16 +1820,17 @@ class Product extends BaseModel
      * Get Filtered Products (Price Range)
      * Safe, clean implementation
      */
-    public function getFiltered($minPrice = null, $maxPrice = null, $search = null, $categoryIds = [])
+    public function getFiltered($minPrice = null, $maxPrice = null, $search = null, $categoryIds = [], $orderContextKey = null, $orderContextRefId = 0)
     {
-        $sql = "SELECT p.*, c.name as category_name, pc.name as parent_category_name
+        $params = [];
+        $orderClause = $this->buildDisplayOrderClause($orderContextKey, $orderContextRefId, $params);
+
+        $sql = "SELECT p.*, c.name as category_name, pc.name as parent_category_name{$orderClause['select']}
                 FROM products p 
                 LEFT JOIN categories c ON p.category_id = c.id 
                 LEFT JOIN categories pc ON c.parent_id = pc.id
+                {$orderClause['join']}
                 WHERE 1=1";
-
-        // Params array for execution
-        $params = [];
 
         // 1. Price Filter (Standard)
         if (!empty($minPrice)) {
@@ -1798,11 +1880,117 @@ class Product extends BaseModel
         }
 
         $sql .= " AND p.is_active = 1";
-        $sql .= " ORDER BY p.created_at DESC";
+        $sql .= " " . $orderClause['order'];
 
         $stmt = $this->conn->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getShopProductsAll()
+    {
+        $params = [];
+        $orderClause = $this->buildDisplayOrderClause('shop', 0, $params);
+        $sql = "SELECT p.*, c.name as category_name, pc.name as parent_category_name{$orderClause['select']}
+                FROM products p
+                LEFT JOIN categories c ON p.category_id = c.id
+                LEFT JOIN categories pc ON c.parent_id = pc.id
+                {$orderClause['join']}
+                WHERE p.is_active = 1
+                {$orderClause['order']}";
+        $stmt = $this->conn->prepare($sql);
+        foreach ($params as $key => $val) {
+            $stmt->bindValue($key, $val, is_int($val) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->execute();
+        return $this->applyVariantDiscountPricing($stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    public function hasCustomDisplayOrder($contextKey, $contextRefId = 0)
+    {
+        if (!$this->hasDisplayOrdersTable()) {
+            return false;
+        }
+        $stmt = $this->conn->prepare("SELECT COUNT(*) FROM product_display_orders WHERE context_key = :context_key AND context_ref_id = :context_ref_id");
+        $stmt->execute([
+            ':context_key' => (string) $contextKey,
+            ':context_ref_id' => max(0, (int) $contextRefId)
+        ]);
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    public function getCustomDisplayOrderCounts()
+    {
+        if (!$this->hasDisplayOrdersTable()) {
+            return [];
+        }
+        $stmt = $this->conn->query("SELECT context_key, context_ref_id, COUNT(*) AS cnt FROM product_display_orders GROUP BY context_key, context_ref_id");
+        $map = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $key = $row['context_key'] . ':' . (int) $row['context_ref_id'];
+            $map[$key] = (int) $row['cnt'];
+        }
+        return $map;
+    }
+
+    public function saveDisplayOrder($contextKey, $contextRefId, array $productIds)
+    {
+        if (!$this->hasDisplayOrdersTable()) {
+            return false;
+        }
+
+        $contextKey = (string) $contextKey;
+        $contextRefId = max(0, (int) $contextRefId);
+        $cleanIds = [];
+        $seen = [];
+        foreach ($productIds as $pid) {
+            $id = (int) $pid;
+            if ($id > 0 && !isset($seen[$id])) {
+                $seen[$id] = true;
+                $cleanIds[] = $id;
+            }
+        }
+
+        $this->conn->beginTransaction();
+        try {
+            $del = $this->conn->prepare("DELETE FROM product_display_orders WHERE context_key = :context_key AND context_ref_id = :context_ref_id");
+            $del->execute([
+                ':context_key' => $contextKey,
+                ':context_ref_id' => $contextRefId
+            ]);
+
+            if (!empty($cleanIds)) {
+                $ins = $this->conn->prepare("INSERT INTO product_display_orders (context_key, context_ref_id, product_id, sort_order) VALUES (:context_key, :context_ref_id, :product_id, :sort_order)");
+                foreach ($cleanIds as $idx => $productId) {
+                    $ins->execute([
+                        ':context_key' => $contextKey,
+                        ':context_ref_id' => $contextRefId,
+                        ':product_id' => $productId,
+                        ':sort_order' => $idx + 1
+                    ]);
+                }
+            }
+
+            $this->conn->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->conn->inTransaction()) {
+                $this->conn->rollBack();
+            }
+            return false;
+        }
+    }
+
+    public function resetDisplayOrder($contextKey, $contextRefId = 0)
+    {
+        if (!$this->hasDisplayOrdersTable()) {
+            return false;
+        }
+        $stmt = $this->conn->prepare("DELETE FROM product_display_orders WHERE context_key = :context_key AND context_ref_id = :context_ref_id");
+        return $stmt->execute([
+            ':context_key' => (string) $contextKey,
+            ':context_ref_id' => max(0, (int) $contextRefId)
+        ]);
     }
 
     public function getSearchSuggestions($term, $limit = 8)

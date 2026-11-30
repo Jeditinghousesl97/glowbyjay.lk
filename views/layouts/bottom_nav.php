@@ -11,6 +11,10 @@ $current_page = $current_page ?? 'dashboard';
         <img src="<?= BASE_URL ?>assets/icons/products.png" class="nav-icon-img" alt="Prod">
         <span>Products</span>
     </a>
+    <a href="<?= BASE_URL ?>productOrder/index" class="nav-item <?= $current_page == 'product_order' ? 'active' : '' ?>" onclick="showGlobalLoader()">
+        <img src="<?= BASE_URL ?>assets/icons/products.png" class="nav-icon-img" alt="Order">
+        <span>Product Order</span>
+    </a>
     
     <a href="<?= BASE_URL ?>feedback/index" class="nav-item <?= $current_page == 'feedback' ? 'active' : '' ?>" onclick="showGlobalLoader()">
         <img src="<?= BASE_URL ?>assets/icons/reviews.png" class="nav-icon-img" alt="Reviews">
