@@ -118,35 +118,66 @@ if (!function_exists('customer_footer_render')) {
                             <?php endforeach; ?>
                         </div>
                 </div>
-                <div class="site-prefooter-reviews-cta">
+            </div>
+        </section>
+        <?php endif; ?>
+        <?php
+        $grbViewReviewsUrl = 'https://www.google.com/searchviewer/10?sca_esv=48fa4da61d29ca5f&output=search&svid=CCYSGioYOhYweDA6MHhlOWZjYWJmZWY1ODQxYWY4GAo#sv=CAESzQEKuQEStgEKd0FERGJXZVlXdU04V3dhV1poOXBKdDJnZkNCZ29CVVhyeFNWVmN6c1VTQ2loUGNIdEgwbElfUWdsRlhxXzgtb083YVBfTWlFZWVLSWhqVDRPZHRTSWlRUzZ5U0tjNDFfNVE2eGpLMXQyM2dKckM5NUpScWowNXdBEhdYMW9OYTZxak5PNlE0LUVQdE9xUzRBURoiQUhOMEU3R0dKaGc2cVdfOGFsbE1wNUpxdlhNZ1NfOUp3QRIEODA1MRoBMyoAMAA4AUAAGAAg_p6NnAVKAhAB';
+        $grbReviewUsUrl = 'https://g.page/r/CfgahPX-q_zpEBE/review';
+        $grbDesktopBg = $baseUrl . 'assets/google-reviews-bg-desktop.webp?v=' . (@filemtime(ROOT_PATH . 'assets/google-reviews-bg-desktop.webp') ?: time());
+        $grbMobileBg = $baseUrl . 'assets/google-reviews-bg-mobile.webp?v=' . (@filemtime(ROOT_PATH . 'assets/google-reviews-bg-mobile.webp') ?: time());
+        $grbViewBtnImg = $baseUrl . 'assets/google-view-reviews-btn.webp?v=' . (@filemtime(ROOT_PATH . 'assets/google-view-reviews-btn.webp') ?: time());
+        $grbReviewBtnImg = $baseUrl . 'assets/google-review-us-btn.webp?v=' . (@filemtime(ROOT_PATH . 'assets/google-review-us-btn.webp') ?: time());
+        ?>
+        <section class="site-google-reviews-banner" aria-label="Google Reviews">
+            <div class="site-grb-card">
+                <img
+                    src="<?= htmlspecialchars($grbDesktopBg) ?>"
+                    alt="Review us on Google"
+                    class="site-grb-bg site-grb-bg-desktop"
+                    width="1024"
+                    height="533"
+                    loading="lazy"
+                    decoding="async"
+                >
+                <img
+                    src="<?= htmlspecialchars($grbMobileBg) ?>"
+                    alt="Review us on Google"
+                    class="site-grb-bg site-grb-bg-mobile"
+                    width="1024"
+                    height="682"
+                    loading="lazy"
+                    decoding="async"
+                >
+                <div class="site-grb-actions">
                     <a
-                        class="site-prefooter-review-btn"
-                        href="https://share.google/uJsJYxIG148RTwtz3"
+                        class="site-grb-btn"
+                        href="<?= htmlspecialchars($grbReviewUsUrl) ?>"
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label="Give us a feedback on Google"
+                        aria-label="Review Us on Google"
                     >
                         <img
-                            src="<?= htmlspecialchars($baseUrl . 'assets/google-give-feedback-btn.webp?v=' . (@filemtime(ROOT_PATH . 'assets/google-give-feedback-btn.webp') ?: time())) ?>"
-                            alt="Give us a feedback on Google"
-                            width="618"
-                            height="175"
+                            src="<?= htmlspecialchars($grbReviewBtnImg) ?>"
+                            alt="Review Us on Google"
+                            width="1024"
+                            height="237"
                             loading="lazy"
                             decoding="async"
                         >
                     </a>
                     <a
-                        class="site-prefooter-review-btn"
-                        href="https://share.google/uJsJYxIG148RTwtz3"
+                        class="site-grb-btn"
+                        href="<?= htmlspecialchars($grbViewReviewsUrl) ?>"
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label="Read our most recent reviews on Google"
+                        aria-label="View Google Reviews"
                     >
                         <img
-                            src="<?= htmlspecialchars($baseUrl . 'assets/google-read-reviews-btn.webp?v=' . (@filemtime(ROOT_PATH . 'assets/google-read-reviews-btn.webp') ?: time())) ?>"
-                            alt="Read our most recent reviews on Google"
-                            width="618"
-                            height="175"
+                            src="<?= htmlspecialchars($grbViewBtnImg) ?>"
+                            alt="View Google Reviews"
+                            width="1024"
+                            height="229"
                             loading="lazy"
                             decoding="async"
                         >
@@ -154,7 +185,6 @@ if (!function_exists('customer_footer_render')) {
                 </div>
             </div>
         </section>
-        <?php endif; ?>
         <footer class="site-footer" aria-label="Site footer">
             <div class="site-footer-shell">
                 <div class="site-footer-top-badge-image">
@@ -631,36 +661,59 @@ if (!function_exists('customer_footer_render')) {
                 justify-content:center;
             }
             .site-prefooter-reviews-nav i{ font-size:14px; }
-            .site-prefooter-reviews-cta{
-                margin-top:28px;
-                display:flex;
-                flex-wrap:wrap;
-                align-items:center;
-                justify-content:center;
-                gap:16px;
+            .site-google-reviews-banner{
+                background:#f2f2f2;
+                padding:0 24px 0;
             }
-            .site-prefooter-review-btn{
-                display:inline-flex;
+            .site-grb-card{
+                width:min(820px, 100%);
+                margin:0 auto;
+                position:relative;
+                border-radius:16px;
+                overflow:hidden;
+                box-shadow:0 14px 36px rgba(0, 0, 0, .14);
+                background:#0b2239;
+            }
+            .site-grb-bg{
+                width:100%;
+                height:auto;
+                display:block;
+            }
+            .site-grb-bg-mobile{
+                display:none;
+            }
+            .site-grb-actions{
+                position:absolute;
+                top:0;
+                bottom:0;
+                left:63.5%;
+                right:3.5%;
+                display:flex;
+                flex-direction:column;
                 align-items:center;
                 justify-content:center;
-                text-decoration:none;
+                gap:48px;
+            }
+            .site-grb-btn{
+                display:block;
+                width:100%;
+                max-width:245px;
                 border-radius:999px;
+                text-decoration:none;
                 transition:transform .18s ease, filter .18s ease;
             }
-            .site-prefooter-review-btn:hover{
+            .site-grb-btn:hover{
                 transform:translateY(-2px);
-                filter:brightness(1.04);
+                filter:brightness(1.05);
             }
-            .site-prefooter-review-btn:focus-visible{
-                outline:2px solid #2b6ef2;
+            .site-grb-btn:focus-visible{
+                outline:2px solid #f7cf52;
                 outline-offset:3px;
             }
-            .site-prefooter-review-btn img{
+            .site-grb-btn img{
+                width:100%;
+                height:auto;
                 display:block;
-                height:62px;
-                width:auto;
-                max-width:100%;
-                object-fit:contain;
             }
             .site-review-lightbox{
                 position:fixed;
@@ -712,12 +765,33 @@ if (!function_exists('customer_footer_render')) {
             .site-review-lightbox-nav.prev{ margin-right:16px; }
             .site-review-lightbox-nav.next{ margin-left:16px; }
             @media (max-width: 1024px){
-                .site-prefooter-reviews-cta{
-                    margin-top:24px;
-                    gap:14px;
+                .site-google-reviews-banner{
+                    padding:0 16px 56px;
                 }
-                .site-prefooter-review-btn img{
-                    height:56px;
+                .site-grb-card{
+                    width:min(560px, 100%);
+                    border-radius:14px;
+                }
+                .site-grb-bg-desktop{
+                    display:none;
+                }
+                .site-grb-bg-mobile{
+                    display:block;
+                }
+                .site-grb-actions{
+                    top:73%;
+                    bottom:4%;
+                    left:4%;
+                    right:4%;
+                    flex-direction:row;
+                    align-items:center;
+                    justify-content:center;
+                    gap:3%;
+                }
+                .site-grb-btn{
+                    flex:1 1 0;
+                    width:auto;
+                    max-width:46%;
                 }
             }
             @media (max-width: 760px){
@@ -752,18 +826,13 @@ if (!function_exists('customer_footer_render')) {
                 .site-prefooter-reviews-nav{
                     display:none;
                 }
-                .site-prefooter-reviews-cta{
-                    margin-top:22px;
-                    flex-direction:column;
-                    align-items:center;
-                    gap:10px;
+                .site-google-reviews-banner{
+                    padding:0 0 48px;
                 }
-                .site-prefooter-review-btn{
-                    max-width:100%;
-                }
-                .site-prefooter-review-btn img{
-                    height:54px;
-                    width:auto;
+                .site-grb-card{
+                    width:100%;
+                    max-width:none;
+                    border-radius:0;
                 }
                 .site-review-lightbox{
                     padding:8px;
