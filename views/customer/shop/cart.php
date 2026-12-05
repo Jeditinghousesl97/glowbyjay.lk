@@ -146,6 +146,14 @@ if (!$modes) $modes[] = ['key' => 'cod', 'label' => 'Checkout', 'icon' => 'fa-so
     .cart-page .cart-buy-order-btn{width:100%;min-height:54px;border:1px solid var(--ink);border-radius:0;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;font:inherit;font-size:14px;font-weight:800;letter-spacing:0;text-transform:uppercase;background:var(--btn-ordernow-bg, var(--primary));color:var(--btn-ordernow-text, #fff);box-shadow:0 12px 24px rgba(182,138,45,.18);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,opacity .2s ease}
     .cart-page .cart-buy-order-btn:hover:not(:disabled){transform:translateY(-1px)}
     .cart-page .cart-buy-order-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+    .cart-page .allowed-payment-modes-section{display:grid;gap:10px;padding-top:14px;border-top:1px solid rgba(31,31,31,.08)}
+    .cart-page .allowed-payment-modes-label{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#6d6665}
+    .cart-page .summary-payment-logos{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .cart-page .summary-payment-logo{display:inline-flex;align-items:center;justify-content:center;width:82px;height:50px;padding:8px 10px;border:1px solid rgba(28,27,27,.12);background:var(--surface);box-shadow:0 6px 16px rgba(28,27,27,.05)}
+    .cart-page .summary-payment-logo-btn{cursor:pointer;font:inherit;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+    .cart-page .summary-payment-logo-btn:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(28,27,27,.35);box-shadow:0 10px 20px rgba(28,27,27,.1)}
+    .cart-page .summary-payment-logo-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+    .cart-page .summary-payment-logo img{max-width:100%;max-height:100%;object-fit:contain}
     .cart-page .payment-choice-grid{display:none;gap:10px}
     .cart-page .payment-choice-grid.is-open{display:grid}
     .cart-page .payment-method-card{
@@ -448,6 +456,50 @@ if (!$modes) $modes[] = ['key' => 'cod', 'label' => 'Checkout', 'icon' => 'fa-so
                                 </button>
                             <?php endforeach; ?>
                         </div>
+                        <?php
+                        $logoAssetMap = [
+                            'whatsapp' => ['src' => $baseUrl . 'assets/icons/payment-gateways/whatsapp-order.png', 'alt' => 'WhatsApp order'],
+                            'cod' => ['src' => $baseUrl . 'assets/icons/payment-gateways/cod.png', 'alt' => 'Cash on delivery'],
+                            'payhere' => ['src' => $baseUrl . 'assets/icons/payment-gateways/payhere2.png', 'alt' => 'Card Payments'],
+                            'koko' => ['src' => $baseUrl . 'assets/icons/payment-gateways/koko.png', 'alt' => 'KOKO Payments'],
+                            'mintpay' => ['src' => $baseUrl . 'assets/icons/payment-gateways/mintpay.png', 'alt' => 'Mintpay'],
+                            'bank_transfer' => ['src' => $baseUrl . 'assets/icons/payment-gateways/bank.png', 'alt' => 'Bank transfer'],
+                        ];
+                        $cartPaymentModeLogos = [];
+                        foreach ($displayModes as $mode) {
+                            $mKey = (string) ($mode['key'] ?? '');
+                            if (!isset($logoAssetMap[$mKey])) {
+                                continue;
+                            }
+                            if ($mKey === 'payhere' && empty($mode['configured'])) {
+                                continue;
+                            }
+                            $cartPaymentModeLogos[] = [
+                                'mode' => $mKey,
+                                'label' => (string) ($mode['label'] ?? $mKey),
+                                'src' => $logoAssetMap[$mKey]['src'],
+                                'alt' => $logoAssetMap[$mKey]['alt'],
+                            ];
+                        }
+                        ?>
+                        <?php if (!empty($cartPaymentModeLogos)): ?>
+                            <div class="allowed-payment-modes-section">
+                                <div class="allowed-payment-modes-label">Allowed Payment Modes</div>
+                                <div class="summary-payment-logos">
+                                    <?php foreach ($cartPaymentModeLogos as $modeLogo): ?>
+                                        <button
+                                            type="button"
+                                            class="summary-payment-logo summary-payment-logo-btn"
+                                            title="<?= htmlspecialchars($modeLogo['label']) ?>"
+                                            data-select-mode="<?= htmlspecialchars($modeLogo['mode']) ?>"
+                                            aria-label="Checkout with <?= htmlspecialchars($modeLogo['label']) ?>"
+                                            <?= $cartHasBlockedItems ? 'disabled aria-disabled="true"' : '' ?>>
+                                            <img src="<?= htmlspecialchars($modeLogo['src']) ?>" alt="<?= htmlspecialchars($modeLogo['alt']) ?>">
+                                        </button>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </aside>
             </div>

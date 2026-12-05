@@ -615,9 +615,6 @@ customer_layout_start([
                                     <div id="productStockNotice" class="summary-stock-badge summary-stock-<?= htmlspecialchars($stockStatus) ?>" style="display:inline-flex;">
                                         <i class="fas fa-circle"></i>
                                         <span><?= htmlspecialchars($stockStatusLabel) ?></span>
-                                        <?php if ($stockStatusQty !== null): ?>
-                                            <span><?= (int) $stockStatusQty ?></span>
-                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </div>
