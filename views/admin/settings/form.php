@@ -664,7 +664,7 @@
                 <input type="text" name="mintpay_merchant_id" class="input-box" placeholder="Merchant ID"
                     value="<?= htmlspecialchars($settings['mintpay_merchant_id'] ?? '') ?>">
 
-                <label class="label">Mintpay API Token / Merchant Secret</label>
+                <label class="label">Mintpay API Token / Merchant Secret <?= !empty($settings['mintpay_api_token']) ? '<span style="color:#16a34a;font-weight:700;font-size:11px;margin-left:6px;">✓ Saved</span>' : '<span style="color:#dc2626;font-weight:700;font-size:11px;margin-left:6px;">Not set / Needs re-entry</span>' ?></label>
                 <input type="password" name="mintpay_api_token" class="input-box" autocomplete="new-password"
                     placeholder="Leave blank to keep current Mintpay API token" value="">
                 <p style="margin:-6px 0 0; font-size:11px; color:#777; line-height:1.7;">Mintpay requires the literal <code>Authorization: Token ...</code> header. Confirm with Mintpay whether your issued merchant secret is the API token.</p>
@@ -728,17 +728,17 @@
                 <input type="text" name="koko_merchant_id" class="input-box" placeholder="Merchant ID"
                     value="<?= htmlspecialchars($settings['koko_merchant_id'] ?? '') ?>">
 
-                <label class="label">KOKO API Key</label>
+                <label class="label">KOKO API Key <?= !empty($settings['koko_api_key']) ? '<span style="color:#16a34a;font-weight:700;font-size:11px;margin-left:6px;">✓ Saved</span>' : '<span style="color:#dc2626;font-weight:700;font-size:11px;margin-left:6px;">Not set / Needs re-entry</span>' ?></label>
                 <input type="password" name="koko_api_key" class="input-box" autocomplete="new-password"
                     placeholder="Leave blank to keep current KOKO API Key" value="">
 
                 <label class="label">KOKO Public Key</label>
                 <textarea name="koko_public_key" class="input-box" rows="7" placeholder="-----BEGIN PUBLIC KEY-----"><?= htmlspecialchars($settings['koko_public_key'] ?? '') ?></textarea>
 
-                <label class="label">Merchant Private Key</label>
+                <label class="label">Merchant Private Key <?= !empty($settings['koko_private_key']) ? '<span style="color:#16a34a;font-weight:700;font-size:11px;margin-left:6px;">✓ Saved</span>' : '<span style="color:#dc2626;font-weight:700;font-size:11px;margin-left:6px;">Not set / Needs re-entry</span>' ?></label>
                 <textarea name="koko_private_key" class="input-box" rows="8" placeholder="Leave blank to keep current KOKO Private Key"></textarea>
 
-                <label class="label">KOKO Response Secret</label>
+                <label class="label">KOKO Response Secret <?= !empty($settings['koko_callback_secret']) ? '<span style="color:#16a34a;font-weight:700;font-size:11px;margin-left:6px;">✓ Saved</span>' : '<span style="color:#6b7280;font-weight:600;font-size:11px;margin-left:6px;">Optional</span>' ?></label>
                 <input type="password" name="koko_callback_secret" class="input-box" autocomplete="new-password"
                     placeholder="Optional shared secret for KOKO response URL validation" value="">
                 <p style="margin:-6px 0 0; font-size:11px; color:#777; line-height:1.7;">
