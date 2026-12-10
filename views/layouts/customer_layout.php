@@ -1935,6 +1935,111 @@ if (!function_exists('customer_layout_start')) {
             });
         });
     </script>
+    <?php
+    $snowNow = new DateTimeImmutable('now', new DateTimeZone('Asia/Colombo'));
+    if ((int) $snowNow->format('n') === 12):
+    ?>
+    <canvas id="seasonalSnowCanvas" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;"></canvas>
+    <script>
+        (function () {
+            if (new Date().getMonth() !== 11) return;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const canvas = document.getElementById('seasonalSnowCanvas');
+            if (!canvas || !canvas.getContext) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            let width = 0;
+            let height = 0;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+            let flakes = [];
+            let rafId = null;
+
+            function targetFlakeCount() {
+                if (width <= 640) return 32;
+                if (width <= 1024) return 48;
+                return 64;
+            }
+
+            function createFlake(startAtTop) {
+                const radius = 1.6 + Math.random() * 2.8;
+                return {
+                    x: Math.random() * width,
+                    y: startAtTop ? (-10 - Math.random() * 40) : (Math.random() * height),
+                    r: radius,
+                    vy: 0.45 + Math.random() * 0.95 + (radius * 0.12),
+                    vx: (Math.random() - 0.5) * 0.35,
+                    swayAmp: 0.25 + Math.random() * 0.55,
+                    swaySpeed: 0.008 + Math.random() * 0.015,
+                    phase: Math.random() * Math.PI * 2,
+                    alpha: 0.4 + Math.random() * 0.48
+                };
+            }
+
+            function resize() {
+                width = window.innerWidth || document.documentElement.clientWidth || 1024;
+                height = window.innerHeight || document.documentElement.clientHeight || 768;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const count = targetFlakeCount();
+                while (flakes.length < count) {
+                    flakes.push(createFlake(false));
+                }
+                if (flakes.length > count) {
+                    flakes.length = count;
+                }
+            }
+
+            function tick() {
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.phase += f.swaySpeed;
+                    f.x += f.vx + Math.sin(f.phase) * f.swayAmp;
+                    f.y += f.vy;
+
+                    if (f.y > height + 10) {
+                        flakes[i] = createFlake(true);
+                        continue;
+                    }
+                    if (f.x > width + 10) f.x = -10;
+                    else if (f.x < -10) f.x = width + 10;
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, ' + f.alpha.toFixed(2) + ')';
+                    ctx.shadowColor = 'rgba(180, 200, 225, 0.45)';
+                    ctx.shadowBlur = 4;
+                    ctx.fill();
+                }
+                rafId = window.requestAnimationFrame(tick);
+            }
+
+            function start() {
+                if (rafId !== null) return;
+                rafId = window.requestAnimationFrame(tick);
+            }
+
+            function stop() {
+                if (rafId !== null) {
+                    window.cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+            }
+
+            resize();
+            window.addEventListener('resize', resize, { passive: true });
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) stop();
+                else start();
+            });
+            start();
+        })();
+    </script>
+    <?php endif; ?>
 </div>
 </body>
 </html>
